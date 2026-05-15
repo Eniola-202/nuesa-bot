@@ -1,4 +1,3 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import "dotenv/config";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -42,61 +41,99 @@ export default function HomeScreen() {
   const [isRecording, setIsRecording] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
 
-  const ai = new GoogleGenerativeAI(process.env.API_KEY!);
-  const model = ai.getGenerativeModel({ model: "gemini-3-flash-preview" });
-  const chatSession = useRef(
-    model.startChat({
-      history: [
-        {
-          role: "user",
-          parts: [
-            {
-              text: `You are an assistant for the ${dept} department. Help the student accordingly.`,
-            },
-          ],
-        },
-        {
-          role: "model",
-          parts: [
-            {
-              text: "Understood. I am ready to help with departmental inquiries.",
-            },
-          ],
-        },
-      ],
-    }),
-  );
   // Auto-scroll to bottom when messages change
   useEffect(() => {
     setTimeout(() => {
       scrollViewRef.current?.scrollToEnd({ animated: true });
     }, 100);
   }, [messages]);
-  const handleSend = async () => {
+
+  const handleSend = () => {
     if (!inputText.trim()) return;
-    const userText = inputText.trim();
-    setInputText("");
 
     // Animate the layout when a new message appears
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    const newMsg = { id: Date.now(), sender: "user", text: userText };
-    setMessages((prev) => [...prev, newMsg]);
-    try {
-      const result = await chatSession.current.sendMessage(userText);
 
-      // Simulate AI response delay
+    const newMsg = { id: Date.now(), sender: "user", text: inputText };
+    setMessages((prev) => [...prev, newMsg]);
+    setInputText("");
+
+    // Simulate AI response delay
+    setTimeout(() => {
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setMessages((prev) => [
         ...prev,
         {
           id: Date.now() + 1,
-          sender: "model",
-          text: result.response.text(),
+          sender: "ai",
+          text: `I can certainly help you with ${dept || "that"}. Give me a moment to look up the details.`,
         },
       ]);
-    } catch (error) {
-      console.log(error);
-    }
+    }, 1000);
+    // const { dept, icon } = useLocalSearchParams<{ dept: string; icon: string }>();
+
+    // const [messages, setMessages] = useState(INITIAL_MESSAGES);
+    // const [inputText, setInputText] = useState("");
+    // const [isRecording, setIsRecording] = useState(false);
+    // const scrollViewRef = useRef<ScrollView>(null);
+    // const API_KEY = "AIzaSyBYg-ABfzzMuRet1NP1nVlgqVZus6o92rY";
+    // const ai = new GoogleGenerativeAI(API_KEY);
+    // const model = ai.getGenerativeModel({ model: "gemini-3-flash-preview" });
+    // const chatSession = useRef(
+    //   model.startChat({
+    //     history: [
+    //       {
+    //         role: "user",
+    //         parts: [
+    //           {
+    //             text: `You are an assistant for the ${dept} department. Help the student accordingly.`,
+    //           },
+    //         ],
+    //       },
+    //       {
+    //         role: "model",
+    //         parts: [
+    //           {
+    //             text: "Understood. I am ready to help with departmental inquiries.",
+    //           },
+    //         ],
+    //       },
+    //     ],
+    //   }),
+    // );
+    // // Auto-scroll to bottom when messages change
+    // useEffect(() => {
+    //   setTimeout(() => {
+    //     scrollViewRef.current?.scrollToEnd({ animated: true });
+    //   }, 100);
+    // }, [messages]);
+    // const handleSend = async () => {
+    //   if (!inputText.trim()) return;
+    //   // const userText = inputText.trim();
+
+    //   // Animate the layout when a new message appears
+    //   LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+
+    //   const newMsg = { id: Date.now(), sender: "user", text: inputText };
+    //   setMessages((prev) => [...prev, newMsg]);
+    //   setInputText("");
+
+    //   try {
+    //     const result = await chatSession.current.sendMessage(inputText);
+
+    //     // Simulate AI response delay
+    //     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    //     setMessages((prev) => [
+    //       ...prev,
+    //       {
+    //         id: Date.now() + 1,
+    //         sender: "model",
+    //         text: result.response.text(),
+    //       },
+    //     ]);
+    //   } catch (error) {
+    //     console.log(error);
+    //   }
   };
 
   return (
